@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euclase — Academic Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="bg"></div>
+
+    <div id="top-bar">
+        <img id="grogu-img"
+             src=""
+             alt="Euclase" onerror="this.style.display='none'">
+        <span class="os-title">Euclase</span>
+        <nav id="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('feed', event)">🔭 Opportunities</button>
+            <button class="nav-tab" onclick="showPage('action', event)">⚡ Action Center</button>
+            <button class="nav-tab" onclick="showPage('tracker', event)">📚 Tracker</button>
+            <button class="nav-tab" onclick="showPage('profile', event)">👤 Profile</button>
+            <button class="nav-tab" id="admin-tab" onclick="checkAdminAccess(event)">🔒 Admin</button>
+        </nav>
+        <div id="clock">
+            <div id="clock-date"></div>
+            <div id="clock-time"></div>
+        </div>
+    </div>
+
+    <!-- OPPORTUNITY FEED -->
+    <div id="feed-page" class="page active">
+        <div id="feed-controls">
+            <input type="text" id="feed-search" placeholder="🔍 Search opportunities..." oninput="renderFeed()">
+            <select id="feed-type" onchange="renderFeed()">
+                <option value="">All Types</option>
+                <option value="Competition">Competition</option>
+                <option value="Program">Program</option>
+                <option value="Volunteer">Volunteer</option>
+            </select>
+            <select id="feed-tag" onchange="renderFeed()">
+                <option value="">All Interests</option>
+            </select>
+            <label style="font-size:0.76rem; color:#4a7b7a; display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
+                <input type="checkbox" id="feed-verified" onchange="renderFeed()" style="width:auto; accent-color:#2a8c8a;">
+                Verified only
+            </label>
+            <label style="font-size:0.76rem; color:#4a7b7a; display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
+                <input type="checkbox" id="feed-match" onchange="renderFeed()" style="width:auto; accent-color:#2a8c8a;">
+                Match my interests
+            </label>
+        </div>
+        <div id="opportunities-grid"></div>
+    </div>
+
+    <!-- ACTION CENTER -->
+    <div id="action-page" class="page">
+        <div class="action-grid">
+            <div class="glass-card">
+                <div class="card-header"><h2>🔖 Saved Opportunities</h2></div>
+                <div class="card-body" id="saved-list">
+                    <div class="empty-state">No saved opportunities yet.<br>Browse the feed and click Save.</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header"><h2>✅ Applied Programs</h2></div>
+                <div class="card-body" id="applied-list">
+                    <div class="empty-state">No applications tracked yet.</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header"><h2>🕐 Volunteer Hours</h2></div>
+                <div class="card-body">
+                    <p style="font-size:0.82rem; color:#4a7b7a; margin-bottom:14px;">
+                        Total logged: <strong id="ac-total-hours" style="color:#1a6b6a;">0</strong> hrs
+                    </p>
+                    <button class="btn btn-sm" onclick="showPage('tracker', event)">Go to Tracker →</button>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header"><h2>🔔 Deadline Alerts</h2></div>
+                <div class="card-body" id="alerts-list">
+                    <div class="empty-state">Save opportunities to get deadline alerts.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACKER -->
+    <div id="tracker-page" class="page">
+        <div class="tracker-grid">
+            <div class="glass-card">
+                <div class="card-header"><h2>📚 Academic Tracker</h2></div>
+                <div class="card-body">
+                    <div class="tracker-section">
+                        <div class="section-label">Classes</div>
+                        <ul class="tracker-list" id="class-list"></ul>
+                        <div class="form-row">
+                            <input type="text" id="class-input" placeholder="e.g. AP Statistics">
+                            <button class="btn btn-sm" onclick="addClass()">+ Add</button>
+                        </div>
+                    </div>
+                    <div class="tracker-section">
+                        <div class="section-label">Assignments</div>
+                        <ul class="tracker-list" id="todo-list"></ul>
+                        <div style="margin-bottom:6px;">
+                            <input type="text" id="todo-input" placeholder="Assignment name">
+                        </div>
+                        <div class="form-row">
+                            <input type="date" id="todo-due">
+                            <button class="btn btn-sm" onclick="addTodo()">+ Add</button>
+                        </div>
+                    </div>
+                    <div class="tracker-section">
+                        <div class="section-label">Volunteer Hours</div>
+                        <p style="font-size:0.78rem; color:#4a7b7a; margin-bottom:10px;">
+                            Total: <strong id="total-hours" style="color:#1a6b6a;">0</strong> hrs
+                        </p>
+                        <div style="margin-bottom:6px;"><input type="number" id="hours-input" placeholder="Hours e.g. 2.5" min="0.1" step="0.5"></div>
+                        <div style="margin-bottom:6px;"><input type="text" id="organizer-input" placeholder="Organizer"></div>
+                        <div style="margin-bottom:6px;"><input type="text" id="supervisor-input" placeholder="Supervisor"></div>
+                        <div style="margin-bottom:10px;"><input type="text" id="description-input" placeholder="Short description"></div>
+                        <div class="form-row">
+                            <button class="btn btn-sm" onclick="LogHours()">Log Hours</button>
+                            <button class="btn btn-sm" onclick="openHistory()">📋 History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="glass-card">
+                    <div class="card-header"><h2>⏱ Study Timer</h2></div>
+                    <div class="card-body">
+                        <div id="timer-display">00:00:00</div>
+                        <div class="form-row" style="justify-content:center; margin-top:8px;">
+                            <button class="btn btn-sm" onclick="timerStart()">Start</button>
+                            <button class="btn btn-sm" onclick="timerPause()">Pause</button>
+                            <button class="btn btn-sm" onclick="timerReset()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="card-header"><h2>⏳ Countdowns</h2></div>
+                    <div class="card-body">
+                        <div id="countdown-list"></div>
+                        <div style="margin-bottom:6px;"><input type="text" id="cd-label-input" placeholder="e.g. AP Exam"></div>
+                        <div class="form-row">
+                            <input type="date" id="cd-date-input">
+                            <button class="btn btn-sm" onclick="addCountdown()">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="card-header"><h2>📝 Notes</h2></div>
+                    <div class="card-body">
+                        <textarea id="notes-area" placeholder="Study notes, reminders, ideas..."></textarea>
+                        <div id="notes-saved">✓ Saved</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile-page" class="page">
+        <div class="glass-card" style="max-width:640px;">
+            <div class="card-header"><h2>👤 Student Profile</h2></div>
+            <div class="card-body">
+                <div class="profile-top">
+                    <div class="profile-avatar" id="profile-avatar">🎓</div>
+                    <div>
+                        <div class="profile-name" id="profile-display-name">Your Name</div>
+                        <div class="profile-sub" id="profile-display-grade">Grade · School</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label>First Name</label>
+                        <input type="text" id="profile-fname" placeholder="e.g. Mia">
+                    </div>
+                    <div class="form-col">
+                        <label>Last Name</label>
+                        <input type="text" id="profile-lname" placeholder="e.g. Rodriguez">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label>Grade Level</label>
+                        <select id="profile-grade">
+                            <option value="">Select grade</option>
+                            <option>9th Grade</option>
+                            <option>10th Grade</option>
+                            <option>11th Grade</option>
+                            <option>12th Grade</option>
+                        </select>
+                    </div>
+                    <div class="form-col">
+                        <label>School Name</label>
+                        <input type="text" id="profile-school" placeholder="e.g. Marianas High School">
+                    </div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">GPA (optional)</label>
+                    <input type="text" id="profile-gpa" placeholder="e.g. 3.8" style="width:120px;">
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Short Bio</label>
+                    <textarea id="profile-bio" placeholder="Tell us about yourself, your goals, aspirations..."></textarea>
+                </div>
+                <div style="margin-bottom:20px;">
+                    <div class="section-label" style="margin-bottom:8px;">My Interests</div>
+                    <p style="font-size:0.72rem; color:#7ab0af; margin-bottom:10px;">Select all that apply — used to match you with relevant opportunities.</p>
+                    <div class="tags-container" id="interest-tags"></div>
+                </div>
+                <button class="btn btn-green" onclick="saveProfile()">💾 Save Profile</button>
+                <span id="profile-saved" style="font-size:0.72rem; color:#1a8a6a; font-weight:500; margin-left:10px; opacity:0; transition:opacity 0.3s;">✓ Saved!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PORTAL -->
+    <div id="admin-page" class="page">
+
+        <div id="admin-login-gate" class="glass-card" style="max-width:420px; margin:60px auto;">
+            <div class="card-header"><h2>🔒 Admin Access Required</h2></div>
+            <div class="card-body">
+                <p style="font-size:0.78rem; color:#4a7b7a; margin-bottom:18px;">
+                    This portal is restricted to authorized staff only.
+                </p>
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:0.72rem; color:#4a7b7a; font-weight:500; text-transform:uppercase; letter-spacing:0.06em; display:block; margin-bottom:5px;">Username</label>
+                    <input type="text" id="admin-username-input" placeholder="Enter username">
+                </div>
+                <div style="margin-bottom:18px;">
+                    <label style="font-size:0.72rem; color:#4a7b7a; font-weight:500; text-transform:uppercase; letter-spacing:0.06em; display:block; margin-bottom:5px;">Password</label>
+                    <input type="password" id="admin-password-input" placeholder="Enter password">
+                </div>
+                <button class="btn btn-green" onclick="attemptAdminLogin()">Unlock Portal</button>
+                <div id="admin-login-error" style="font-size:0.72rem; color:#dc2626; font-weight:500; margin-top:10px; opacity:0;">
+                    ✕ Invalid credentials. Access denied.
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-portal-content" style="display:none;">
+
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; max-width:1100px;">
+                <div style="font-family:'Inter',sans-serif; font-size:0.78rem; font-weight:600; color:#1a6b6a; letter-spacing:0.06em; text-transform:uppercase;">
+                    🔓 Admin Portal
+                    <span id="admin-logged-in-user" style="color:#1a8a6a; margin-left:10px; font-size:0.72rem;"></span>
+                </div>
+                <button class="btn btn-red btn-sm" onclick="adminLogout()">Log Out</button>
+            </div>
+
+            <div class="glass-card" style="max-width:1100px; margin-bottom:20px;">
+                <div class="card-header"><h2>📋 Manage Live Opportunities</h2></div>
+                <div class="card-body" id="admin-manage-list"></div>
+            </div>
+
+            <div class="glass-card" style="max-width:1100px; margin-bottom:20px;">
+                <div class="card-header"><h2>➕ Submit New Opportunity</h2></div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Title</label>
+                            <input type="text" id="admin-title" placeholder="Program/Competition name">
+                        </div>
+                        <div class="form-col">
+                            <label>Organization</label>
+                            <input type="text" id="admin-org" placeholder="e.g. NASA">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Type</label>
+                            <select id="admin-type">
+                                <option value="Competition">Competition</option>
+                                <option value="Program">Program</option>
+                                <option value="Volunteer">Volunteer</option>
+                                <option value="Scholarship">Scholarship</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>Deadline</label>
+                            <input type="date" id="admin-deadline">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Description</label>
+                        <textarea id="admin-desc" placeholder="Brief description of the opportunity..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Apply URL</label>
+                            <input type="text" id="admin-url" placeholder="https://...">
+                        </div>
+                        <div class="form-col">
+                            <label>Contact Email (optional)</label>
+                            <input type="email" id="admin-contact" placeholder="contact@org.com">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <div class="section-label" style="margin-bottom:8px;">Tags</div>
+                        <div class="tags-container" id="admin-tags"></div>
+                    </div>
+                    <div style="margin-bottom:18px;">
+                        <label style="font-size:0.76rem; color:#4a7b7a; font-weight:500; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="admin-verified" style="width:auto; accent-color:#2a8c8a;">
+                            Mark as Verified (only check if confirmed credible)
+                        </label>
+                    </div>
+                    <button class="btn btn-green" onclick="adminSubmit()">📤 Submit Opportunity</button>
+                </div>
+            </div>
+
+            <div class="glass-card" style="max-width:1100px;">
+                <div class="card-header"><h2>⏳ Pending Review</h2></div>
+                <div class="card-body" id="admin-pending-list">
+                    <div class="empty-state">No pending submissions.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- VOLUNTEER HISTORY MODAL -->
+    <div id="history-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>📋 Volunteer History</span>
+                <button class="modal-close" onclick="closeHistory()">✕</button>
+            </div>
+            <div class="modal-sub">Total: <strong id="modal-total">0</strong> hrs</div>
+            <div class="modal-body" id="history-list"></div>
+        </div>
+    </div>
+
+    <!-- EDIT OPPORTUNITY MODAL -->
+    <div id="edit-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-box" style="width:520px;">
+            <div class="modal-header">
+                <span>✏️ Edit Opportunity</span>
+                <button class="modal-close" onclick="closeEditModal()">✕</button>
+            </div>
+            <div class="modal-body" style="padding:18px;">
+                <input type="hidden" id="edit-opp-id">
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Title</label>
+                    <input type="text" id="edit-title">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Organization</label>
+                    <input type="text" id="edit-org">
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Type</label>
+                        <select id="edit-type">
+                            <option value="Competition">Competition</option>
+                            <option value="Program">Program</option>
+                            <option value="Volunteer">Volunteer</option>
+                            <option value="Scholarship">Scholarship</option>
+                        </select>
+                    </div>
+                    <div class="form-col">
+                        <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Deadline</label>
+                        <input type="date" id="edit-deadline">
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Description</label>
+                    <textarea id="edit-desc"></textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:0.72rem;color:#4a7b7a;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:5px;">Apply URL</label>
+                    <input type="text" id="edit-url">
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="font-size:0.76rem; color:#4a7b7a; font-weight:500; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="edit-verified" style="width:auto; accent-color:#2a8c8a;">
+                        Verified
+                    </label>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-green" onclick="saveEdit()">💾 Save Changes</button>
+                    <button class="btn btn-sm" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
